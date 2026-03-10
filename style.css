@@ -1,0 +1,1498 @@
+:root {
+    --primary-color: #6aaa64;
+    --secondary-color: #c9b458;
+    --dark-bg: #0a0a1a;
+    --light-text: #ffffff;
+    --dark-text: #333333;
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --btn-primary: #538d4e;
+    --btn-secondary: #3a7bd5;
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-accent: linear-gradient(135deg, #00d2ff 0%, #7c3aed 50%, #ec4899 100%);
+    --gradient-bg: linear-gradient(135deg, #0a0a1a 0%, #1a1033 25%, #0d1b2a 50%, #1b1040 75%, #0a0a1a 100%);
+    --glow-green: rgba(106, 170, 100, 0.4);
+    --glow-blue: rgba(58, 123, 213, 0.3);
+    --glow-purple: rgba(124, 58, 237, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--gradient-bg);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+    color: var(--light-text);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Animated aurora / orb background — hidden by default, shown during gameplay */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(ellipse 600px 600px at 15% 30%, rgba(124, 58, 237, 0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 500px at 85% 20%, rgba(0, 210, 255, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 400px at 50% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 70%),
+        radial-gradient(ellipse 300px 300px at 70% 60%, rgba(106, 170, 100, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    will-change: opacity, transform;
+    contain: strict;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(circle 2px at 10% 15%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+        radial-gradient(circle 1.5px at 25% 45%, rgba(255, 255, 255, 0.2) 0%, transparent 100%),
+        radial-gradient(circle 2px at 40% 10%, rgba(255, 255, 255, 0.25) 0%, transparent 100%),
+        radial-gradient(circle 1px at 55% 70%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+        radial-gradient(circle 1.5px at 70% 25%, rgba(255, 255, 255, 0.2) 0%, transparent 100%),
+        radial-gradient(circle 2px at 85% 55%, rgba(255, 255, 255, 0.15) 0%, transparent 100%),
+        radial-gradient(circle 1px at 90% 85%, rgba(255, 255, 255, 0.25) 0%, transparent 100%),
+        radial-gradient(circle 1.5px at 15% 75%, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    will-change: opacity;
+    contain: strict;
+}
+
+/* When game is active, reveal aurora + stars */
+body.game-active::before {
+    opacity: 1;
+    animation: auroraShift 12s ease-in-out infinite alternate;
+}
+
+body.game-active::after {
+    opacity: 1;
+    animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    25% {
+        background-position: 50% 0%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    75% {
+        background-position: 50% 100%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes auroraShift {
+    0% {
+        opacity: 0.7;
+        transform: scale(1) rotate(0deg);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.05) rotate(1deg);
+    }
+
+    100% {
+        opacity: 0.8;
+        transform: scale(0.98) rotate(-1deg);
+    }
+}
+
+@keyframes twinkle {
+    0% {
+        opacity: 0.4;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0.5;
+    }
+}
+
+/* --- SPLASH SCREEN --- */
+#splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('immagini/entryimage.jpeg') center center / cover no-repeat;
+    background-color: #0a0a1a;
+    /* fallback */
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-direction: column;
+    transition: opacity 0.8s ease-out;
+}
+
+.splash-content {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 12vh;
+}
+
+.splash-loading-text {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(0, 0, 0, 0.4);
+    margin-top: 12px;
+}
+
+.loading-bar-container {
+    width: 280px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    margin: 0 auto 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.loading-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6aaa64, #00d2ff, #7c3aed, #ec4899);
+    background-size: 300% 100%;
+    animation: load 2.5s ease-in-out forwards, shimmerBar 1.5s linear infinite;
+    border-radius: 4px;
+}
+
+@keyframes shimmerBar {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 300% 50%;
+    }
+}
+
+@keyframes load {
+    0% {
+        width: 0%;
+    }
+
+    100% {
+        width: 100%;
+    }
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+/* --- ROTATE MESSAGE REMOVED --- */
+
+
+/* --- APP CONTAINER --- */
+#app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- LOBBY STYLES (ENHANCED) --- */
+#lobby-container {
+    background: linear-gradient(135deg, rgba(15, 15, 35, 1), rgba(25, 15, 45, 1), rgba(13, 27, 42, 1));
+    border: none;
+    border-radius: 0;
+    padding: 40px;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+    box-shadow: none;
+    animation: fadeInUp 0.6s ease-out;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#lobby-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.5), rgba(124, 58, 237, 0.5), transparent);
+    border-radius: 2px;
+    display: none;
+    /* Hidden in fullscreen lobby */
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.lobby-header {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.lobby-header h1 {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    font-weight: 700;
+    background: var(--gradient-accent);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    0% {
+        background-position: 0% 50%;
+        filter: drop-shadow(0 0 8px rgba(0, 210, 255, 0.3));
+    }
+
+    100% {
+        background-position: 100% 50%;
+        filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.4));
+    }
+}
+
+.subtitle {
+    color: #a0a0c8;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+}
+
+.lobby-content {
+    display: flex;
+    flex-direction: row;
+    gap: 25px;
+    /* Reduced gap slightly for better fit */
+    justify-content: center;
+    align-items: stretch;
+    /* Stretch to same height */
+}
+
+.game-mode-section {
+    flex: 1;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(12px);
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.game-mode-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.6), rgba(124, 58, 237, 0.6), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.game-mode-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, 0.06) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.game-mode-section:hover {
+    transform: translateY(-6px);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+    border-color: rgba(124, 58, 237, 0.2);
+    box-shadow:
+        0 12px 40px rgba(124, 58, 237, 0.15),
+        0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.game-mode-section:hover::before {
+    opacity: 1;
+}
+
+.game-mode-section:hover::after {
+    opacity: 1;
+}
+
+.game-mode-section h3 {
+    font-family: var(--font-heading);
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #e0e0ff;
+    text-align: center;
+    transition: color 0.3s ease;
+}
+
+.game-mode-section:hover h3 {
+    color: #ffffff;
+}
+
+.mode-description {
+    font-size: 0.9rem;
+    color: #a0a0c0;
+    margin-bottom: 20px;
+    text-align: center;
+    line-height: 1.4;
+    min-height: 40px;
+    /* Ensure alignment */
+}
+
+.divider {
+    display: none;
+    /* Hide OR dividers */
+}
+
+/* Buttons & Inputs */
+button {
+    font-family: var(--font-heading);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #4a9e48, #6aaa64, #7bc47b);
+    background-size: 200% 200%;
+    color: white;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    width: 100%;
+    box-shadow: 0 4px 20px rgba(83, 141, 78, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    margin-top: auto;
+    transition: all 0.3s ease;
+}
+
+.primary-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.primary-btn:hover::before {
+    left: 100%;
+}
+
+.primary-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(83, 141, 78, 0.6);
+}
+
+.pulse-anim {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(106, 170, 100, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(106, 170, 100, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(106, 170, 100, 0);
+    }
+}
+
+.secondary-btn {
+    background: linear-gradient(135deg, #3a7bd5, #5b8def, #00d2ff);
+    background-size: 200% 200%;
+    color: white;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 12px;
+    width: 100%;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 15px rgba(58, 123, 213, 0.25);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.secondary-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transition: left 0.5s ease;
+}
+
+.secondary-btn:hover::before {
+    left: 100%;
+}
+
+.secondary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(58, 123, 213, 0.4);
+    background-position: 100% 50%;
+}
+
+.input-group {
+    margin-bottom: 18px;
+    width: 100%;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: #a0a0c0;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+select,
+input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    background: rgba(0, 0, 0, 0.35);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+select:focus,
+input[type="text"]:focus {
+    outline: none;
+    border-color: rgba(0, 210, 255, 0.5);
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.1), 0 0 20px rgba(124, 58, 237, 0.1);
+}
+
+.join-room-container,
+.join-duello-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.join-room-container label,
+.join-duello-container label {
+    display: block;
+    text-align: center;
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+    color: #a0a0c0;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.room-code-wrapper {
+    display: flex;
+    flex-direction: column;
+    /* Stack vertically */
+    gap: 10px;
+    width: 100%;
+    align-items: stretch;
+    /* Full width */
+}
+
+#room-code-input,
+#duello-code-input,
+#maratona-code-input {
+    width: 100%;
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 4px;
+    font-weight: 600;
+    font-size: 1.2rem;
+    padding: 14px 16px;
+    margin-bottom: 5px;
+    /* Add slight spacing if gap isn't enough */
+}
+
+/* Join btn specific style */
+.join-btn {
+    width: 100% !important;
+    /* Full width */
+    padding: 14px 0 !important;
+    margin-bottom: 0 !important;
+    white-space: nowrap;
+    text-align: center;
+    justify-content: center;
+}
+
+/* --- GAME CONTAINER --- */
+#game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    height: 100%;
+    max-width: 1000px;
+    padding: 0;
+    overflow-y: auto;
+    gap: 0;
+    position: relative;
+    z-index: 1;
+}
+
+#game-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    margin: 0 auto 20px auto;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(15, 15, 35, 0.96), rgba(20, 15, 40, 0.94));
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
+    border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+    border-radius: 0 0 20px 20px;
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.4),
+        0 0 30px rgba(124, 58, 237, 0.05);
+}
+
+.home-btn {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.home-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+.home-btn .btn-icon {
+    font-size: 1.1rem;
+}
+
+#game-status {
+    text-align: center;
+}
+
+#turn-timer {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 6px 12px;
+    border-radius: 20px;
+    min-width: 80px;
+    text-align: center;
+}
+
+#grid-wrapper {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 50px 0;
+}
+
+#grid-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.grid-row {
+    display: flex;
+    gap: 5px;
+}
+
+.box {
+    width: 50px;
+    height: 50px;
+    border: 2px solid #3a3a3c;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    background-color: rgba(0, 0, 0, 0.3);
+    font-family: var(--font-heading);
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+/* Colors */
+.correct-position {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.wrong-position {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+.not-in-word {
+    background-color: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+.current-row .box {
+    border-color: #565758;
+}
+
+/* Keyboard */
+#keyboard-container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 10px;
+    margin-top: 15px;
+    flex-shrink: 0;
+}
+
+.keyboard-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    justify-content: center;
+}
+
+.key {
+    background-color: #818384;
+    color: #fff;
+    height: 50px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    font-family: var(--font-heading);
+}
+
+.wide-key {
+    flex: 1.5;
+    font-size: 0.8rem;
+}
+
+.key.correct-position {
+    background-color: var(--primary-color) !important;
+}
+
+.key.wrong-position {
+    background-color: var(--secondary-color) !important;
+}
+
+.key.not-in-word {
+    background-color: #3a3a3c !important;
+}
+
+/* --- RESPONSIVE ADJUSTMENTS --- */
+
+/* Mobile Landscape Optimization */
+@media screen and (max-height: 500px) {
+    #lobby-container {
+        flex-direction: row;
+        padding: 15px;
+        align-items: center;
+    }
+
+    .lobby-content {
+        gap: 15px;
+    }
+
+    .game-mode-section {
+        padding: 10px;
+    }
+
+    .box {
+        width: 40px;
+        height: 40px;
+        font-size: 1.4rem;
+    }
+
+    .key {
+        height: 40px;
+        font-size: 0.9rem;
+    }
+
+    #splash-screen .splash-logo {
+        max-height: 40vh;
+    }
+}
+
+/* Small screens portrait (Mobile & PWA) */
+@media screen and (max-width: 600px) {
+    .lobby-content {
+        flex-direction: column;
+    }
+
+    .divider {
+        margin: 10px 0;
+    }
+
+    /* Adjust game container for mobile */
+    #game-container {
+        padding: 5px;
+        padding-bottom: 150px;
+        /* Extra bottom padding to prevent grid hiding behind the fixed keyboard */
+    }
+
+    #duello-game-container {
+        padding-bottom: 150px;
+        /* Extra bottom padding to prevent grid hiding behind the fixed keyboard */
+    }
+
+    /* Smaller Game Header */
+    #game-header {
+        padding: 10px 15px;
+        max-width: 100%;
+        margin-bottom: 10px;
+    }
+
+    #game-header h3 {
+        font-size: 0.9rem;
+    }
+
+    #turn-timer {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+        min-width: 60px;
+    }
+
+    /* Grid Adjustments */
+    #grid-wrapper {
+        margin: 10px 0;
+        flex-grow: 1;
+        /* Allow grid to take available space */
+        align-items: flex-start;
+        /* Start from top */
+        padding-top: 20px;
+        max-height: 55vh;
+        /* Limit height so keyboard fits */
+        overflow-y: auto;
+        /* Scroll within the grid area so rows don't go behind the keyboard */
+    }
+
+    .box {
+        width: 42px;
+        /* Smaller boxes */
+        height: 42px;
+        font-size: 1.5rem;
+        margin: 1px;
+    }
+
+    .grid-row {
+        gap: 3px;
+    }
+
+    /* Keyboard Adjustments */
+    #keyboard-container,
+    #duello-keyboard-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 3px 5px;
+        position: fixed;
+        /* Stick to bottom */
+        bottom: 0;
+        background: rgba(15, 15, 30, 0.95);
+        /* Ensure visibility over bg */
+        padding-bottom: env(safe-area-inset-bottom, 15px);
+        /* Safe area for bottom swipe */
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        gap: 3px;
+        z-index: 999;
+    }
+
+    .key {
+        height: 38px;
+        /* Reduced from 45px */
+        font-size: 0.85rem;
+        /* Reduced from 0.9rem */
+        padding: 0;
+        margin: 0;
+    }
+
+    .wide-key {
+        font-size: 0.7rem;
+        /* Smaller text for ENTER/BACKSPACE */
+    }
+
+    .keyboard-row {
+        gap: 2px;
+    }
+
+    /* Splash Screen Logo */
+    .splash-logo {
+        max-width: 70%;
+    }
+}
+
+/* Extra small devices */
+@media screen and (max-width: 380px) {
+    .box {
+        width: 35px;
+        height: 35px;
+        font-size: 1.2rem;
+    }
+
+    .key {
+        height: 32px;
+        /* Further reduced from 40px */
+        font-size: 0.75rem;
+        /* Smaller font */
+    }
+
+    .wide-key {
+        font-size: 0.65rem;
+    }
+
+    #keyboard-container,
+    #duello-keyboard-container {
+        padding: 2px 3px;
+        gap: 2px;
+    }
+
+    .keyboard-row {
+        gap: 1px;
+    }
+}
+
+
+/* --- CUSTOM GAME MODAL --- */
+.game-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+.game-modal {
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.95), rgba(20, 20, 40, 0.95));
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s ease;
+    text-align: center;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.game-modal h3 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.game-modal p {
+    color: #b8b8d1;
+    font-size: 1rem;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.modal-btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 100px;
+}
+
+.modal-btn-primary {
+    background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+    color: white;
+    box-shadow: 0 4px 15px rgba(58, 123, 213, 0.3);
+}
+
+.modal-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(58, 123, 213, 0.5);
+}
+
+.modal-btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+/* ================ DUELLO MODE STYLES ================ */
+
+/* Duello Setup Container */
+#duello-setup-container {
+    background: rgba(20, 20, 20, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    animation: fadeIn 0.5s ease-out;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.duello-header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.duello-header h1 {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+.duello-setup-content {
+    width: 100%;
+}
+
+.setup-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setup-card h3 {
+    font-family: var(--font-heading);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    color: #e0e0ff;
+    text-align: center;
+}
+
+#secret-word-input {
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 5px;
+    font-weight: 600;
+    font-size: 1.3rem;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+}
+
+#hint-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+}
+
+#setup-message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 0.95rem;
+    min-height: 20px;
+}
+
+/* Duello Game Container */
+#duello-game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#duello-game-header {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    margin-bottom: 20px;
+    background: rgba(20, 20, 35, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#duello-game-status {
+    text-align: center;
+    flex: 1;
+}
+
+#duello-game-status h3 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#duello-game-message {
+    font-size: 0.95rem;
+    color: #b8b8d1;
+}
+
+/* Hint Display */
+#hint-display-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 20px;
+}
+
+.hint-box {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+}
+
+.hint-box strong {
+    color: #ffd93d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hint-box p {
+    margin-top: 8px;
+    color: #e0e0ff;
+    font-size: 1rem;
+    font-style: italic;
+}
+
+/* Dual Grids Layout */
+#duello-grids-wrapper {
+    display: flex;
+    gap: 30px;
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 30px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.grid-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.grid-section h4 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: #e0e0ff;
+    text-align: center;
+}
+
+.grid-divider {
+    width: 2px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    min-height: 300px;
+}
+
+.duello-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* No overrides for .box here, ensuring exact similarity */
+
+.own-grid {
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    padding: 15px;
+    border-radius: 15px;
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.opponent-grid {
+    border: 2px solid rgba(255, 107, 107, 0.3);
+    padding: 15px;
+    border-radius: 15px;
+    background: rgba(255, 107, 107, 0.05);
+}
+
+/* Duello Keyboard */
+#duello-keyboard-container {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 20px;
+    margin-top: 15px;
+    flex-shrink: 0;
+}
+
+/* Reusing .keyboard-row and .key directly if classes are matched */
+
+
+/* Responsive for Duello Mode */
+@media screen and (max-width: 900px) {
+    #duello-grids-wrapper {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .grid-divider {
+        display: none;
+    }
+
+    /* Mobile Toggle Logic */
+    #toggle-grid-btn {
+        display: block !important;
+        width: 100%;
+        max-width: 400px;
+        z-index: 10;
+    }
+
+    /* By default hide opponent grid on mobile */
+    .grid-section:nth-child(3) {
+        /* Opponent Grid Section */
+        display: none;
+    }
+
+    /* When toggled, hide own and show opponent */
+    #duello-grids-wrapper.show-opponent-mobile .grid-section:nth-child(1) {
+        /* Own Grid Section */
+        display: none;
+    }
+
+    #duello-grids-wrapper.show-opponent-mobile .grid-section:nth-child(3) {
+        /* Opponent Grid Section */
+        display: flex;
+    }
+}
+
+
+@media screen and (max-width: 600px) {
+    .duello-header h1 {
+        font-size: 2rem;
+    }
+
+    #duello-game-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.box.neutral {
+    background-color: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+.key.neutral {
+    background-color: #3a3a3c !important;
+}
+
+/* --- MARATONA MODE STYLES --- */
+.marathon-grid-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 60vh;
+    overflow-y: auto;
+    width: 100%;
+    max-width: 450px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) rgba(0, 0, 0, 0.3);
+}
+
+.grid-row.marathon-own .box {
+    border: 2px solid #4dabf7;
+    /* Blue */
+    box-shadow: 0 0 8px rgba(77, 171, 247, 0.4);
+}
+
+.grid-row.marathon-opponent .box {
+    border: 2px solid #ff6b6b;
+    /* Red */
+    box-shadow: 0 0 8px rgba(255, 107, 107, 0.4);
+}
+
+.neutral-filled {
+    background-color: #3b3b3b;
+}
+
+.typing-row .box {
+    border-color: #999;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.pop-anim {
+    animation: pop 0.1s ease-in-out;
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Shake Animation */
+.shake-anim {
+    animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes shake {
+
+    10%,
+    90% {
+        transform: translate3d(-1px, 0, 0);
+    }
+
+    20%,
+    80% {
+        transform: translate3d(2px, 0, 0);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translate3d(-4px, 0, 0);
+    }
+
+    40%,
+    60% {
+        transform: translate3d(4px, 0, 0);
+    }
+}
+
+/* --- ACCESSIBILITY: reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

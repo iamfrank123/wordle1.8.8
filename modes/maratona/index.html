@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maratona – Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../../client_translations.js"></script>
+    <script src="../../translation_manager.js"></script>
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ════════════════════════════════════ LOBBY ════════════════════════════════════ -->
+        <div id="lobby-screen" class="screen active">
+            <h1 data-i18n="mar_title">🏃 MARATONA</h1>
+            <p class="subtitle" data-i18n="mar_subtitle">Indovina la parola segreta prima che vengano rivelate tutte le
+                lettere!</p>
+
+            <div class="form-group" style="max-width:420px; width:100%;">
+                <label data-i18n="ava_label_nick">Nickname</label>
+                <input type="text" id="nickname" data-i18n="mar_placeholder_nick" placeholder="Il tuo nome..."
+                    maxlength="12">
+            </div>
+
+            <div class="row">
+                <!-- Create Room -->
+                <div class="section">
+                    <h2 data-i18n="mar_lobby_create">Crea Stanza</h2>
+
+                    <div class="form-group">
+                        <label data-i18n="mar_label_word_length">Lunghezza Parola:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="wordLength" value="5" checked> 5 lettere
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="wordLength" value="6"> 6 lettere
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="wordLength" value="7"> 7 lettere
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="wordLength" value="8"> 8 lettere
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="wordLength" value="shuffle"> 🔀 Shuffle (5–8)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="mar_label_language">Lingua / Language:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="language" value="it" checked> 🇮🇹 Italiano
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="language" value="en"> 🇬🇧 English
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="createRoom()" data-i18n="mar_btn_create">Crea e Gioca</button>
+                    <p id="create-error" class="error"></p>
+
+                    <button class="home-btn" onclick="location.href='../../index.html'"
+                        style="margin-top: 15px; width: 100%; justify-content: center;">
+                        <span class="btn-icon">🏠</span> HOME
+                    </button>
+                </div>
+
+                <!-- Join Room -->
+                <div class="section">
+                    <h2 data-i18n="mar_lobby_join">Entra in una Stanza</h2>
+                    <p style="color:#aaa; margin-bottom:16px; font-size:0.95rem;" data-i18n="mar_join_desc">
+                        Inserisci il codice stanza fornito dall'host.
+                    </p>
+                    <input type="text" id="room-code-input" data-i18n="mar_placeholder_code" placeholder="Codice Stanza"
+                        style="text-transform: uppercase; text-align: center; letter-spacing: 3px;">
+                    <button onclick="joinRoom()" class="secondary" data-i18n="mar_btn_join">Entra</button>
+                    <p id="join-error" class="error"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════ WAITING SCREEN ════════════════════════════════ -->
+        <div id="waiting-screen" class="screen">
+            <h1 data-i18n="mar_title">🏃 MARATONA</h1>
+            <h2><span data-i18n="imp_waiting_screen_title">Stanza:</span> <span id="display-room-code"
+                    style="letter-spacing:4px;"></span></h2>
+            <p style="color:#aaa; margin-bottom:8px;" data-i18n="mar_share_code">Condividi il codice con gli amici —
+                nessun limite di giocatori!
+            </p>
+
+            <div id="players-list"></div>
+
+            <p style="margin-top: 20px; color:#aaa;" data-i18n="mar_waiting_host">In attesa dell'host per iniziare...
+            </p>
+            <button id="start-btn" onclick="startGame()" style="display:none; margin-top:20px;"
+                data-i18n="mar_btn_start">
+                ▶ INIZIA PARTITA
+            </button>
+        </div>
+
+        <!-- ═════════════════════════════════ GAME SCREEN ══════════════════════════════════ -->
+        <div id="game-screen" class="screen">
+
+            <!-- Header -->
+            <div id="game-header">
+                <button class="home-btn" id="btn-exit-game">
+                    <span class="btn-icon">🏠</span> <span data-i18n="mar_btn_exit">ESCI</span>
+                </button>
+
+                <div id="reveal-timer-container">
+                    <div id="reveal-timer-label" data-i18n="mar_next_letter">PROSSIMA LETTERA TRA</div>
+                    <div id="reveal-timer-bar-wrap">
+                        <div id="reveal-timer-bar"></div>
+                    </div>
+                    <div id="reveal-timer-seconds">10s</div>
+                </div>
+
+                <div style="font-size:0.9rem; color:#aaa; text-align:right; min-width:90px;">
+                    🏃 Maratona
+                </div>
+            </div>
+
+            <!-- Word Boxes -->
+            <div id="word-grid"></div>
+
+            <!-- Input -->
+            <div id="word-input-container">
+                <input type="text" id="word-input" data-i18n="mar_placeholder_word" placeholder="Scrivi la parola..."
+                    autocomplete="off" autocorrect="off">
+                <button id="submit-btn" onclick="submitWord()" data-i18n="mar_btn_submit">Invia</button>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback-msg"></div>
+
+            <!-- Mobile Virtual Keyboard (shown only on mobile via CSS) -->
+            <div id="mobile-keyboard-container">
+                <!-- Row 1 -->
+                <div class="mobile-key-row">
+                    <button class="mob-key" data-mob-key="Q">Q</button>
+                    <button class="mob-key" data-mob-key="W">W</button>
+                    <button class="mob-key" data-mob-key="E">E</button>
+                    <button class="mob-key" data-mob-key="R">R</button>
+                    <button class="mob-key" data-mob-key="T">T</button>
+                    <button class="mob-key" data-mob-key="Y">Y</button>
+                    <button class="mob-key" data-mob-key="U">U</button>
+                    <button class="mob-key" data-mob-key="I">I</button>
+                    <button class="mob-key" data-mob-key="O">O</button>
+                    <button class="mob-key" data-mob-key="P">P</button>
+                </div>
+                <!-- Row 2 -->
+                <div class="mobile-key-row">
+                    <button class="mob-key" data-mob-key="A">A</button>
+                    <button class="mob-key" data-mob-key="S">S</button>
+                    <button class="mob-key" data-mob-key="D">D</button>
+                    <button class="mob-key" data-mob-key="F">F</button>
+                    <button class="mob-key" data-mob-key="G">G</button>
+                    <button class="mob-key" data-mob-key="H">H</button>
+                    <button class="mob-key" data-mob-key="J">J</button>
+                    <button class="mob-key" data-mob-key="K">K</button>
+                    <button class="mob-key" data-mob-key="L">L</button>
+                </div>
+                <!-- Row 3 -->
+                <div class="mobile-key-row">
+                    <button class="mob-key mob-key-wide" data-mob-key="ENTER" id="mob-key-enter">INVIA</button>
+                    <button class="mob-key" data-mob-key="Z">Z</button>
+                    <button class="mob-key" data-mob-key="X">X</button>
+                    <button class="mob-key" data-mob-key="C">C</button>
+                    <button class="mob-key" data-mob-key="V">V</button>
+                    <button class="mob-key" data-mob-key="B">B</button>
+                    <button class="mob-key" data-mob-key="N">N</button>
+                    <button class="mob-key" data-mob-key="M">M</button>
+                    <button class="mob-key mob-key-wide" data-mob-key="BACKSPACE">⌫</button>
+                </div>
+            </div>
+
+            <!-- Players Sidebar -->
+            <div id="players-sidebar">
+                <h3 data-i18n="mar_sidebar_leaderboard">🏆 Classifica</h3>
+                <div id="players-status"></div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════ END ROUND MODAL ══════════════════════════════════ -->
+        <div id="end-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h1 id="modal-title" data-i18n="mar_modal_title_win">🎉 Vittoria!</h1>
+                <p id="modal-subtitle" style="color:#ccc; margin-bottom:8px;"></p>
+                <span id="modal-word" class="word-reveal"></span>
+
+                <div id="leaderboard"></div>
+
+                <!-- Host-only: change config before next round -->
+                <div id="host-options">
+                    <label data-i18n="mar_modal_next_length">Lunghezza prossima parola:</label>
+                    <select id="next-length-modal">
+                        <option value="5">5 Lettere</option>
+                        <option value="6">6 Lettere</option>
+                        <option value="7">7 Lettere</option>
+                        <option value="8">8 Lettere</option>
+                        <option value="shuffle">🔀 Shuffle</option>
+                    </select>
+                    <label data-i18n="mar_modal_language">Lingua / Language:</label>
+                    <select id="next-language-modal">
+                        <option value="it">🇮🇹 Italiano</option>
+                        <option value="en">🇬🇧 English</option>
+                    </select>
+                </div>
+
+                <div id="modal-controls">
+                    <button id="btn-new-game" class="btn-green" onclick="nextRound()" data-i18n="mar_btn_new_game">
+                        🔄 Nuova Partita
+                    </button>
+                    <button class="btn-purple" onclick="location.reload()" data-i18n="mar_btn_lobby">
+                        🚪 Torna alla Lobby
+                    </button>
+                </div>
+
+                <p id="modal-waiting-msg" style="display:none; color:#aaa; margin-top:14px;"
+                    data-i18n="mar_modal_waiting">
+                    In attesa che l'host avvii una nuova partita...
+                </p>
+            </div>
+        </div>
+
+    </div><!-- /#app -->
+
+    <!-- Audio -->
+    <audio id="audio-win" src="../../audio/audio_win.mp3" preload="auto"></audio>
+    <audio id="audio-tick" src="lettermaratona.mp3" preload="auto"></audio>
+
+    <script src="client.js"></script>
+
+    <script>
+        // Play win sound on roundEnded (enhanced hook)
+        document._maratonaWinHook = function () {
+            const snd = document.getElementById('audio-win');
+            if (snd) { snd.currentTime = 0; snd.play().catch(_ => { }); }
+        };
+    </script>
+</body>
+
+</html>

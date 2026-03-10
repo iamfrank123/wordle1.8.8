@@ -1,0 +1,77 @@
+Meccaniche e Regole – Modalità IMPICCATO (Turni con Parola Segreta Player)
+
+Modalità multiplayer a turni.
+
+Interfaccia identica alla modalità IMPICCATO standard.
+
+All’inizio della prima partita il sistema seleziona casualmente un giocatore che deve scegliere la parola segreta.
+
+Dalla seconda partita in poi, il ruolo di creatore della parola passa in ordine sequenziale tra tutti i giocatori della stanza (a giro).
+
+La parola segreta deve essere lunga da 4 a 10 lettere.
+
+Il nome del giocatore che ha scelto la parola segreta deve essere visibile a tutti.
+
+Fase di Scelta
+
+Il giocatore selezionato inserisce:
+
+La parola segreta
+
+Un indizio testuale visibile a tutti
+
+L’indizio può essere modificato in tempo reale durante la partita.
+
+Il creatore della parola può inserire manualmente lettere di aiuto in qualsiasi momento.
+
+Il creatore vede la partita in tempo reale ma non partecipa ai turni di inserimento lettere.
+
+Fase di Gioco
+
+I giocatori (escluso il creatore) giocano esclusivamente a turni.
+
+Il sistema mostra chiaramente:
+
+Di chi è il turno attuale
+
+L’ordine dei turni
+
+Ogni giocatore, nel proprio turno, può inserire una sola lettera.
+
+Se la lettera è presente nella parola segreta:
+
+Viene rivelata in tutte le posizioni corrette.
+
+Se la lettera non è presente:
+
+Non viene applicata alcuna penalità.
+
+Non esiste un limite di errori.
+
+Non esiste stato di sconfitta per troppi tentativi.
+
+Punteggi
+
+Sistema di punteggio attivo.
+
+Punti assegnati per:
+
+Ogni lettera corretta rivelata.
+
+L’indovinare completamente la parola.
+
+Nessuna penalità per lettere errate.
+
+Vittoria e Fine Partita
+
+Vince il giocatore che completa la parola segreta.
+
+Viene mostrato un banner centrale con:
+
+Il nickname del vincitore
+
+La parola segreta completa
+
+Dopo alcuni secondi inizia automaticamente una nuova partita.
+
+Dalla seconda partita in poi, il ruolo di creatore passa al giocatore successivo nell’ordine della stanza (rotazione ciclica continua).

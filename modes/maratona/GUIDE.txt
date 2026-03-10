@@ -1,0 +1,132 @@
+==================================================
+  GUIDA DI IMPLEMENTAZIONE: MODALITÀ "MARATONA"
+  (Indovina a caselle progressive)
+==================================================
+
+1. OBIETTIVO DELLA MODALITÀ
+-----------------------------
+Creare una modalità multiplayer in cui:
+- Il sistema seleziona una parola segreta casuale da 5–8 lettere.
+- La parola viene mostrata come caselle vuote e il sistema rivela una
+  lettera ogni 10 secondi.
+- Tutti i giocatori possono inviare parole della stessa lunghezza
+  contemporaneamente.
+- Chi indovina la parola ottiene punti in base a tempo e lettere rivelate.
+- La partita termina quando qualcuno indovina la parola, mostrando
+  leaderboard e punteggi.
+- L'host può avviare una nuova partita senza tornare in lobby.
+
+2. INTEGRAZIONE CON IL PROGETTO ESISTENTE
+-------------------------------------------
+Utilizzare le stesse interfacce, socket, gestione room e interazioni
+multiplayer già presenti.
+La modalità condivide:
+- Sistema di nickname e stanze
+- Sistema di invio parole
+- Validazione delle parole e feedback
+- Leaderboard e gestione punti
+È compatibile con la struttura esistente, senza creare conflitti.
+
+3. LOGICA DI GIOCO
+--------------------
+SELEZIONE PAROLA
+  - L'host sceglie lunghezza parola (5–8 lettere) o modalità shuffle
+    (scelta casuale 5–8 lettere).
+  - Il sistema seleziona casualmente la parola segreta dalla lista
+    appropriata (IT o EN).
+
+INIZIO PARTITA
+  - La parola appare come caselle vuote: _ _ _ _ _
+  - Ogni 10 secondi il sistema inserisce una lettera nella posizione
+    corretta, scelta casualmente tra quelle ancora nascoste.
+
+INVIO PAROLE
+  - Tutti i giocatori possono inviare parole della stessa lunghezza
+    della parola segreta in qualsiasi momento (no turni).
+  - Il sistema fornisce feedback: corretta / non corretta.
+  - Feedback negativo è privato (solo al mittente).
+
+VITTORIA
+  - Chi indovina per primo ottiene punti basati su:
+      * Numero di lettere già rivelate al momento della vittoria
+      * Tempo impiegato per indovinare
+  - Gli altri giocatori ricevono zero punti per quel round.
+
+FINE PARTITA
+  - Popup con:
+      - Nickname vincitore
+      - Punteggio della partita
+      - Leaderboard aggiornata con tutti i giocatori
+  - Nuova partita: l'host può avviare nuova partita senza tornare
+    alla lobby. Se shuffle → nuova parola di lunghezza casuale.
+
+4. SISTEMA PUNTI
+-----------------
+Formula:
+
+  Moltiplicatore = 1 + (LunghezzaParola - 5) * 0.2
+  BonusLettere   = 100 * (LettereTotali - LettereRivelate) / LettereTotali
+  PenalitàTempo  = 2 * SecondiImpiegati  (max 60)
+  Punti          = round((50 + BonusLettere - PenalitàTempo) * Moltiplicatore)
+  Punti          = max(Punti, 10)   ← floor minimo a 10
+
+Parametri:
+  - Base:          50 punti fissi per vincere
+  - BonusLettere:  max 100 punti extra se nessuna lettera è rivelata
+  - PenalitàTempo: 2 punti/secondo, fino a -60 massimo
+  - Moltiplicatore: aumenta per parole più lunghe (da 1.0 per 5 lettere
+                    fino a 1.6 per 8 lettere)
+
+Esempi:
+  - Parola 5 lettere, 0 rivelate,  5 sec: (50+100-10)*1.0 = 140 punti
+  - Parola 7 lettere, 2 rivelate, 15 sec: (50+71-30)*1.4 ≈ 127 punti
+  - Parola 8 lettere, 5 rivelate, 30 sec: (50+38-60)*1.6 =  45 punti
+
+5. AGGIORNAMENTI IN TEMPO REALE
+---------------------------------
+Uso di Socket.IO con namespace /maratona per:
+  - Mostrare lettere rivelate ogni 10 secondi (evento: letterRevealed)
+  - Ricevere parole dai giocatori (evento: submitWord)
+  - Aggiornare leaderboard e punteggi live (evento: scoreUpdate)
+  - Fine partita (evento: roundEnded)
+Supporta più giocatori senza turni.
+
+6. USCITA DALLA PARTITA
+-------------------------
+È possibile uscire durante o dopo la partita.
+Doppia conferma per evitare errori:
+  - Click "Esci" / "HOME"
+  - Popup: "Sei sicuro di voler uscire?" → Conferma / Annulla
+Il giocatore viene rimosso dalla stanza senza influenzare gli altri.
+Se l'host esce, un nuovo host viene assegnato automaticamente.
+
+7. INTERFACCIA UTENTE
+----------------------
+  - Caselle della parola vuote e lettere rivelate in progressione.
+  - Countdown (barra/timer) per la rivelazione della prossima lettera.
+  - Campo input per invio parole intere.
+  - Feedback immediato: verde = corretta, rosso = sbagliata.
+  - Leaderboard laterale con punteggi aggiornati in tempo reale.
+  - Modal finale con vincitore e punteggi.
+  - Pulsante "Nuova partita" visibile solo all'host.
+
+8. STRUTTURA FILE
+------------------
+  modes/maratona/
+    ├── server.js   (logica server, namespace /maratona)
+    ├── client.js   (logica client, UI, socket events)
+    ├── index.html  (HTML: lobby, waiting, game screens)
+    ├── style.css   (CSS coerente con le altre modalità)
+    ├── words.js    (dizionario parole IT/EN, 5–8 lettere)
+    └── GUIDE.txt   (questo file)
+
+9. RACCOMANDAZIONI
+-------------------
+  - Mantenere coerenza visiva e logica con altre modalità già presenti.
+  - Validare sempre lato server per sicurezza.
+  - Testare sincronizzazione tra più giocatori per evitare bug di
+    timing o punteggi errati.
+  - Possibilità di bilanciare i punti modificando Base, Bonus,
+    Penalità e moltiplicatore nel file server.js.
+
+==================================================

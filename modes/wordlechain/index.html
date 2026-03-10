@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>⛓️ Word Chain Battle</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ════════════════════════ LOBBY ════════════════════════ -->
+        <div id="lobby-screen" class="screen active">
+            <h1>⛓️ WORD CHAIN</h1>
+            <p class="subtitle">Fast-paced multiplayer word battle! Form words, survive the chain!</p>
+
+            <div class="form-group" style="max-width:420px; width:100%;">
+                <label>Nickname</label>
+                <input type="text" id="nickname" placeholder="Your name..." maxlength="12">
+            </div>
+
+            <div class="row">
+                <!-- Create Room -->
+                <div class="section">
+                    <h2>Create Room</h2>
+                    <button onclick="createRoom()">⛓️ Create & Play</button>
+
+                    <button class="home-btn" onclick="location.href='../../index.html'"
+                        style="margin-top: 15px; width: 100%; justify-content: center;">
+                        <span class="btn-icon">🏠</span> HOME
+                    </button>
+                </div>
+
+                <!-- Join Room -->
+                <div class="section">
+                    <h2>Join a Room</h2>
+                    <p style="color:#aaa; margin-bottom:16px; font-size:0.95rem;">
+                        Enter the room code from the host.
+                    </p>
+                    <input type="text" id="room-code-input" placeholder="Room Code"
+                        style="text-transform: uppercase; text-align: center; letter-spacing: 3px;">
+                    <button onclick="joinRoom()" class="secondary">Join</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════ WAITING SCREEN ════════════════════ -->
+        <div id="waiting-screen" class="screen">
+            <h1>⛓️ WORD CHAIN</h1>
+            <h2>Room: <span id="display-room-code" style="letter-spacing:4px;"></span></h2>
+            <p style="color:#aaa; margin-bottom:8px;">Share the code with friends — 2–8 players!</p>
+
+            <div id="players-list"></div>
+
+            <p style="margin-top: 20px; color:#aaa;">Waiting for host to start...</p>
+            <button id="start-btn" onclick="startGame()" style="display:none; margin-top:20px;">
+                ▶ START GAME
+            </button>
+        </div>
+
+        <!-- ════════════════════ GAME SCREEN ════════════════════ -->
+        <div id="game-screen" class="screen">
+
+            <!-- Header -->
+            <div id="game-header">
+                <button class="home-btn" onclick="leaveRoom()">
+                    <span class="btn-icon">🏠</span> EXIT
+                </button>
+
+                <div id="turn-info">
+                    <span id="turn-label" class="turn-label">Waiting...</span>
+                </div>
+
+                <div class="timer-container">
+                </div>
+            </div>
+
+            <!-- Game Layout: two columns -->
+            <div id="game-layout">
+
+                <!-- Left Column: Main game area -->
+                <div id="game-main">
+                    <!-- Chain Prefix Display -->
+                    <div id="chain-display">
+                        <div class="chain-label">STARTS WITH</div>
+                        <div id="current-prefix" class="chain-prefix">—</div>
+                        <div class="chain-timer">
+                            <div id="turn-timer" class="">13s</div>
+                            <div id="timer-bar-wrap">
+                                <div id="timer-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div id="live-preview-container">
+                        <div id="live-preview" class="live-preview"></div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div id="word-input-container">
+                        <div class="prefix-badge" id="prefix-badge"></div>
+                        <input type="text" id="word-input" placeholder="Type here..." autocomplete="off"
+                            autocorrect="off" autocapitalize="characters" spellcheck="false">
+                        <button id="submit-btn" onclick="submitWord()">SEND</button>
+                    </div>
+
+                    <!-- Reaction Bar -->
+                    <div id="reaction-bar">
+                        <button class="reaction-btn" onclick="sendReaction('😂')">😂</button>
+                        <button class="reaction-btn" onclick="sendReaction('😮')">😮</button>
+                        <button class="reaction-btn" onclick="sendReaction('👏')">👏</button>
+                        <button class="reaction-btn" onclick="sendReaction('❤️')">❤️</button>
+                        <button class="reaction-btn" onclick="sendReaction('🔥')">🔥</button>
+                        <button class="reaction-btn" onclick="sendReaction('💀')">💀</button>
+                    </div>
+
+                    <!-- Word History -->
+                    <div id="word-history-container">
+                        <h3>📝 Word History</h3>
+                        <div id="word-history"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Players panel -->
+                <div id="players-panel">
+                    <h3>👥 Players</h3>
+                    <div id="players-game-list"></div>
+                </div>
+
+            </div>
+
+            <!-- Floating Emoji Container -->
+            <div id="emoji-reactions"></div>
+
+            <!-- Mobile Virtual Keyboard -->
+            <div id="mobile-keyboard-container">
+                <div class="mobile-key-row">
+                    <button class="mob-key" data-mob-key="Q">Q</button>
+                    <button class="mob-key" data-mob-key="W">W</button>
+                    <button class="mob-key" data-mob-key="E">E</button>
+                    <button class="mob-key" data-mob-key="R">R</button>
+                    <button class="mob-key" data-mob-key="T">T</button>
+                    <button class="mob-key" data-mob-key="Y">Y</button>
+                    <button class="mob-key" data-mob-key="U">U</button>
+                    <button class="mob-key" data-mob-key="I">I</button>
+                    <button class="mob-key" data-mob-key="O">O</button>
+                    <button class="mob-key" data-mob-key="P">P</button>
+                </div>
+                <div class="mobile-key-row">
+                    <button class="mob-key" data-mob-key="A">A</button>
+                    <button class="mob-key" data-mob-key="S">S</button>
+                    <button class="mob-key" data-mob-key="D">D</button>
+                    <button class="mob-key" data-mob-key="F">F</button>
+                    <button class="mob-key" data-mob-key="G">G</button>
+                    <button class="mob-key" data-mob-key="H">H</button>
+                    <button class="mob-key" data-mob-key="J">J</button>
+                    <button class="mob-key" data-mob-key="K">K</button>
+                    <button class="mob-key" data-mob-key="L">L</button>
+                </div>
+                <div class="mobile-key-row">
+                    <button class="mob-key mob-key-wide" data-mob-key="ENTER">SEND</button>
+                    <button class="mob-key" data-mob-key="Z">Z</button>
+                    <button class="mob-key" data-mob-key="X">X</button>
+                    <button class="mob-key" data-mob-key="C">C</button>
+                    <button class="mob-key" data-mob-key="V">V</button>
+                    <button class="mob-key" data-mob-key="B">B</button>
+                    <button class="mob-key" data-mob-key="N">N</button>
+                    <button class="mob-key" data-mob-key="M">M</button>
+                    <button class="mob-key mob-key-wide" data-mob-key="BACKSPACE">⌫</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ════════════════ LETTER PICKER OVERLAY ════════════════ -->
+        <div id="letter-picker-overlay" style="display:none;">
+            <div class="letter-picker-content">
+                <h2>⛓️ Pick a Starting Letter</h2>
+                <p>Choose the letter your opponent must start with!</p>
+                <div class="letter-grid" id="letter-grid"></div>
+            </div>
+        </div>
+
+        <!-- ════════════════ END GAME MODAL ════════════════ -->
+        <div id="end-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h1 id="modal-title">🏆 Game Over</h1>
+                <p id="modal-subtitle" style="color:#ccc; margin-bottom:12px;"></p>
+
+                <div id="end-leaderboard"></div>
+
+                <div id="host-end-controls" style="display:none; margin-top:20px;">
+                    <button class="btn-green" onclick="restartGame()">🔄 Play Again</button>
+                </div>
+                <button class="btn-purple" onclick="location.reload()" style="margin-top:10px;">
+                    🚪 Back to Lobby
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container"></div>
+
+    </div><!-- /app -->
+
+    <!-- Audio -->
+    <audio id="audio-typing" src="typingsound.mp3" preload="auto"></audio>
+    <audio id="audio-timer" src="timerchain.mp3" preload="auto"></audio>
+    <audio id="audio-error" src="../../audio/audio_turn.mp3" preload="auto"></audio>
+    <audio id="audio-win" src="../../audio/audio_win.mp3" preload="auto"></audio>
+
+    <script src="client.js"></script>
+</body>
+
+</html>

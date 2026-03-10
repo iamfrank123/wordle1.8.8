@@ -1,0 +1,191 @@
+Word Chain Battle – Gioco Multiplayer
+Un gioco multiplayer di parole veloce, competitivo e strategico, con scrittura visibile in tempo reale, turni di 13 secondi, sequenze obbligatorie di lettere e preview fissa delle lettere iniziali.
+Obiettivo:
+🏆 essere l’ultimo giocatore con vite rimaste.
+👥 Giocatori
+Minimo: 2 giocatori
+Consigliato: 3–8 giocatori
+Ogni giocatore inizia con:
+❤️ 5 vite
+Quando un giocatore arriva a 0 vite:
+viene eliminato
+continua a vedere la partita come spettatore
+osserva turni, parole e vite dei giocatori ancora attivi
+L’ultimo giocatore con almeno 1 vita vince la partita.
+⚠️ Le vite non si possono guadagnare.
+🧑 Preparazione della partita
+Ogni giocatore sceglie:
+Nickname
+Avatar (emoji, icona o personaggio)
+Esempio:
+Text
+Copia codice
+Nickname: Luca
+Avatar: 🐼
+Ruolo dell’host
+L’host crea la stanza o è scelto all’inizio
+Può:
+avviare la partita
+terminare la partita
+riniziare la partita
+Se l’host esce, il sistema assegna automaticamente il ruolo di host a un altro giocatore casuale, notificato a tutti:
+Text
+Copia codice
+🔹 Nuovo host: 🦊 Sara
+🔤 Inizio partita
+Il sistema sceglie un giocatore casuale.
+Questo giocatore seleziona la prima lettera della parola che il prossimo avversario scriverà.
+Esempio:
+Text
+Copia codice
+Giocatore casuale: Luca
+Lettera scelta: E
+La prima parola della partita partirà già con questa lettera come preview fissa, che non può essere cancellata.
+⏱️ Turno di gioco
+Durata: 13 secondi
+Tutti i giocatori vedono in tempo reale cosa scrive il giocatore attivo nello stesso campo in alto.
+Azioni del giocatore
+Digitare la parola a partire dalla preview fissa
+Premere invio / conferma
+Esempio
+Sequenza richiesta: NE
+Il giocatore digita: TTUNO
+Risultato finale: NETTUNO
+Controllo della parola
+✅ Valida
+parola nel dizionario
+turno finito
+nuova sequenza generata
+❌ Non valida
+-1 vita
+il giocatore può continuare a scrivere finché il tempo non scade
+⏳ Tempo scaduto
+-1 vita
+il giocatore sceglie la lettera iniziale del prossimo avversario
+📚 Dizionario
+Dizionario standard della lingua
+Lunghezza minima: 3 lettere
+Parola valida se:
+esiste nel dizionario
+è scritta correttamente
+rispetta la sequenza obbligatoria
+Non valide:
+nomi propri
+sigle
+abbreviazioni
+numeri o simboli
+🔗 Catena delle lettere
+Dopo ogni parola valida, il sistema decide quante lettere finali saranno la preview fissa per il prossimo giocatore:
+Probabilità:
+Text
+Copia codice
+50% → ultima lettera
+25% → ultime 2 lettere
+15% → ultime 3 lettere
+10% → ultime 4 lettere
+Eccezione
+Non permettere sequenze iniziali con due consonanti di fila
+in italiano e inglese
+Esempio concreto
+Parola precedente:
+Text
+Copia codice
+PANIFICIO
+Sequenze possibili:
+1 lettera: O
+2 lettere: IO
+3 lettere: CIO
+4 lettere: FICIO
+Se il sistema sceglie 2 lettere, il prossimo giocatore partirà già con IO come preview fissa.
+Digita: PAN → parola finale: IOPAN
+👀 Scrittura live con preview fissa
+La preview iniziale è sempre visibile e incancellabile
+Il giocatore digita le lettere aggiuntive nello stesso campo in alto
+Tutti i giocatori vedono la scrittura live nello stesso spazio
+Esempio:
+Text
+Copia codice
+Sequenza fissa: NE
+Giocatore digita: TTUNO
+Risultato finale: NETTUNO
+🎵 Suoni della digitatura
+Suono breve per ogni lettera digitata
+Suono diverso per cancellazione
+Suono di conferma positiva ✅ per parola valida
+Suono di errore ❌ per parola non valida
+😎 Emoji divertenti e animate
+Durante la scrittura live → emoji che reagiscono alle lettere digitate: 🎵💥😎
+Quando il giocatore perde una vita → emoji triste vicino al cuore perso 😢
+Parola lunga o originale → emoji festiva 🎉✨
+Sequenza scelta dal giocatore per vendetta → emoji maliziosa 😈
+Spettatori possono aggiungere emoji di reazione durante il turno degli altri: 😂 😮 👏 ❤️
+📺 Preview parola
+Quando il giocatore conferma una parola valida:
+Text
+Copia codice
+✅ PAROLA ACCETTATA
+NETTUNO
+Subito dopo appare la nuova preview fissa per il prossimo giocatore:
+Text
+Copia codice
+PROSSIMA SEQUENZA: TO
+☠️ Eliminazione e spettatori
+Arrivo a 0 vite → eliminazione
+Il giocatore continua a osservare come spettatore
+Gli spettatori vedono:
+parole degli altri giocatori
+sequenze obbligatorie
+vite rimanenti
+turni in corso
+🏆 Vittoria
+Vince l’ultimo giocatore con almeno 1 vita
+Dopo la partita, l’host può:
+Riniziare la partita
+Uscire dalla stanza
+🖥️ Design della schermata di gioco
+Text
+Copia codice
++-----------------------------------+
+|        SEQUENZA FISSA             |
+|             NE                    |
+|          ⏳ 11s                   |
++-----------------------------------+
+
+Campo di scrittura (in alto):
+
+Preview fissa: NE (incancellabile)
+Il giocatore digita qui: TTUNO
+Risultato finale: NETTUNO
+Emoji live mentre digita: 🎵😎💥
+
+-------------------------------------
+
+Giocatori attivi:
+
+🐼 Luca      ❤️❤️❤️❤️❤️ 😎
+🦊 Sara      ❤️❤️❤️ 😢
+🐸 Marco     ❤️❤️❤️❤️ 😎
+🐱 Alex      ❤️❤️ 😮
+
+Spettatori (grigiati):
+
+🐵 Elena     💀 😂
+🦄 Gio      💀 👏
+Elementi principali UI
+Preview fissa sequenza (sempre visibile e incancellabile)
+Campo di scrittura in alto
+Scrittura live visibile a tutti
+Timer grande; ultimi 3 secondi → ⚠️ PANICO
+Lista giocatori: avatar, nickname, vite; spettatori grigiati
+Emoji live e reazioni
+Preview parola confermata animata
+Host attivo evidenziato con icona corona
+
+Questa versione include:
+Selezione casuale del giocatore iniziale per scegliere la prima lettera
+Preview fissa delle lettere iniziali
+Scrittura live in alto
+Catena di lettere e eccezioni consonanti doppie
+Host dinamico e spettatori
+Suoni e emoji animate
+Nessuna possibilità di guadagnare vite
